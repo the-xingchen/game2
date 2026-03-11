@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>彩色巧克力豆 · 扇形颜色键盘</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(145deg, #c7e9ff 0%, #fce2b1 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'PingFang SC', 'Microsoft YaHei', cursive, sans-serif;
+      padding: 15px;
+      touch-action: manipulation; /* 改善触屏 */
+    }
+
+    .game-box {
+      max-width: 1300px;
+      width: 100%;
+      background: rgba(255, 252, 235, 0.8);
+      backdrop-filter: blur(6px);
+      border-radius: 70px 70px 50px 50px;
+      box-shadow: 0 20px 30px rgba(255, 120, 0, 0.2);
+      padding: 20px 15px 30px 15px;
+      border: 6px solid #ffffff;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: #3f2b1a;
+      text-shadow: 5px 5px 0 #ffb347, 3px 3px 0 #ffd966;
+      letter-spacing: 2px;
+      margin: -5px 0 10px 0;
+      line-height: 1.2;
+    }
+
+    .sub-header {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      flex-wrap: wrap;
+      margin: 10px 0 20px;
+    }
+
+    .difficulty-badge {
+      background: #ffc491;
+      border-radius: 50px;
+      padding: 12px 20px;
+      display: flex;
+      gap: 15px;
+      border: 4px solid white;
+      box-shadow: 0 6px 0 #b4733c;
+    }
+
+    .difficulty-btn {
+      background: #feee9e;
+      border: none;
+      font-size: 1.8rem;
+      font-weight: bold;
+      padding: 8px 20px;
+      border-radius: 40px;
+      color: #4e2e12;
+      box-shadow: 0 5px 0 #c79a5a;
+      cursor: pointer;
+      transition: 0.05s linear;
+      border: 3px solid #fff7b5;
+      font-family: inherit;
+    }
+
+    .difficulty-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #c79a5a;
+    }
+
+    .difficulty-btn.active {
+      background: #ffb95a;
+      color: #2b1909;
+      box-shadow: 0 5px 0 #a5642a;
+      border-color: #ffe39c;
+    }
+
+    .transform-indicator {
+      background: #ffddb0;
+      border-radius: 60px;
+      padding: 8px 30px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border: 5px solid #fef7cd;
+      box-shadow: 0 8px 0 #c4934b;
+    }
+
+    .transform-icon {
+      font-size: 3.5rem;
+      line-height: 1;
+    }
+
+    .transform-text {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #4e2e1a;
+      background: #fff0bb;
+      padding: 8px 25px;
+      border-radius: 40px;
+      border: 3px solid #ffc489;
+    }
+
+    /* 双网格区域 */
+    .play-area {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      margin: 20px 0 10px;
+    }
+
+    .grid-panel {
+      background: #ffdbb5;
+      padding: 15px 15px 10px 15px;
+      border-radius: 60px;
+      box-shadow: inset 0 -5px 0 #c1945a, 0 18px 25px #cb9f6b80;
+    }
+
+    .grid-label {
+      font-size: 2.0rem;
+      font-weight: bold;
+      color: #633f1c;
+      text-align: center;
+      margin-bottom: 10px;
+      background: #ffe3b0;
+      border-radius: 50px;
+      padding: 5px 15px;
+      border: 4px solid #febe7e;
+    }
+
+    .grid-container {
+      display: grid;
+      gap: 10px;
+      background-color: #b58048;
+      padding: 15px;
+      border-radius: 45px;
+      border: 5px solid #efc48c;
+      box-shadow: 0 10px 0 #7b4f26;
+      transition: all 0.2s;
+    }
+
+    .grid-cell {
+      background-color: #fffae9;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: inset 0 -4px 0 #cfa668, 0 7px 0 #9b6530;
+      width: 85px;
+      height: 85px;
+      transition: transform 0.08s;
+      touch-action: manipulation;
+    }
+
+    .grid-cell:active {
+      transform: scale(0.92);
+    }
+
+    /* 巧克力豆立体球 */
+    .bean {
+      width: 75%;
+      height: 75%;
+      border-radius: 50%;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.2), inset -4px -4px 8px rgba(0,0,0,0.25), inset 5px 5px 12px rgba(255,255,255,0.8);
+      transition: all 0.2s;
+      background: radial-gradient(circle at 35% 35%, #fff8, transparent 70%);
+    }
+
+    .bean-red { background-color: #ff5e5e; }
+    .bean-yellow { background-color: #ffd966; }
+    .bean-blue { background-color: #6aa9ff; }
+    .bean-green { background-color: #7ed67e; }
+    .bean-purple { background-color: #c77dff; }
+    .bean-orange { background-color: #ffb347; }
+
+    /* 扇形颜色键盘 (Canvas) */
+    #colorWheel {
+      position: fixed;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 15px 25px rgba(0,0,0,0.3), 0 0 0 8px #ffeeb5, 0 0 0 12px #ffb882;
+      z-index: 2000;
+      display: none;
+      touch-action: none;  /* 防止触摸时滚动/缩放 */
+      pointer-events: auto;
+    }
+
+    /* 控制区 */
+    .control-area {
+      background: #ffe2b0;
+      border-radius: 70px 70px 40px 40px;
+      padding: 20px 20px 25px;
+      margin: 15px 0 5px;
+      border: 5px solid #fff2d2;
+      box-shadow: inset 0 -5px 0 #cc9c5e, 0 15px 0 #996633;
+    }
+
+    .feedback {
+      font-size: 2.3rem;
+      font-weight: 800;
+      min-height: 4.5rem;
+      text-align: center;
+      background: #fffed5;
+      border-radius: 70px;
+      padding: 12px 20px;
+      margin-bottom: 20px;
+      border: 5px solid #febf5e;
+      color: #572f0e;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .btn {
+      background: #f9b83c;
+      border: none;
+      font-size: 2.2rem;
+      font-weight: bold;
+      padding: 15px 35px;
+      border-radius: 70px;
+      color: #2c1c09;
+      box-shadow: 0 9px 0 #b26b2c, 0 8px 15px #bb6d2b;
+      cursor: pointer;
+      transition: 0.05s linear;
+      border: 4px solid #ffdc9c;
+      font-family: inherit;
+      min-width: 180px;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: translateY(7px);
+      box-shadow: 0 2px 0 #b26b2c;
+    }
+
+    /* 动画 */
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+      100% { transform: scale(1); }
+    }
+    .pop {
+      animation: pop 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    /* 响应式 */
+    @media (max-width: 700px) {
+      h1 { font-size: 2.5rem; }
+      .grid-cell { width: 70px; height: 70px; }
+      .btn { font-size: 1.8rem; padding: 12px 20px; min-width: 140px; }
+      .transform-icon { font-size: 2.8rem; }
+      .transform-text { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="game-box">
+  <h1>🍬 彩色巧克力豆</h1>
+
+  <div class="sub-header">
+    <div class="difficulty-badge">
+      <button class="difficulty-btn active" data-size="3">3x3</button>
+      <button class="difficulty-btn" data-size="4">4x4</button>
+      <button class="difficulty-btn" data-size="5">5x5</button>
+    </div>
+
+    <div class="transform-indicator" id="transformIndicator">
+      <span class="transform-icon" id="transformIcon">🪞</span>
+      <span class="transform-text" id="transformName">左右对称</span>
+    </div>
+  </div>
+
+  <!-- 左右网格 -->
+  <div class="play-area">
+    <div class="grid-panel">
+      <div class="grid-label">🌈 原来位置</div>
+      <div id="leftGrid" class="grid-container" style="grid-template-columns: repeat(3, 1fr);"></div>
+    </div>
+
+    <div class="grid-panel">
+      <div class="grid-label">✨ 移动后</div>
+      <div id="rightGrid" class="grid-container" style="grid-template-columns: repeat(3, 1fr);"></div>
+    </div>
+  </div>
+
+  <!-- 底部控制区 (移除了库存区，加入按钮) -->
+  <div class="control-area">
+    <div id="feedback" class="feedback">🍫 点击右边格子，用彩色键盘放豆子！</div>
+    <div class="action-buttons">
+      <button class="btn" id="checkBtn">✅ 检查</button>
+      <button class="btn" id="resetBtn">🔄 新题目</button>
+      <button class="btn" id="clearBtn">🧽 清空右边</button>
+    </div>
+  </div>
+</div>
+
+<!-- 扇形颜色键盘 (Canvas) -->
+<canvas id="colorWheel" width="210" height="210"></canvas>
+
+<script>
+  (function() {
+    // 巧克力豆颜色数据 (id从1开始)
+    const BEANS = [
+      { id: 1, className: 'bean-red', colorCode: '#ff5e5e' },
+      { id: 2, className: 'bean-yellow', colorCode: '#ffd966' },
+      { id: 3, className: 'bean-blue', colorCode: '#6aa9ff' },
+      { id: 4, className: 'bean-green', colorCode: '#7ed67e' },
+      { id: 5, className: 'bean-purple', colorCode: '#c77dff' },
+      { id: 6, className: 'bean-orange', colorCode: '#ffb347' }
+    ];
+
+    // 变换类型
+    const TRANSFORMS = {
+      MIRROR: { name: '左右对称', icon: '🪞', calc: (r, c, size) => ({ row: r, col: size - 1 - c }) },
+      // 修正为顺时针旋转90度: (r, c) -> (c, size-1-r)
+      ROTATE: { name: '顺时针旋转', icon: '↪️', calc: (r, c, size) => ({ row: c, col: size - 1 - r }) }
+    };
+
+    // 核心状态
+    let currentSize = 3;
+    let currentTransform = TRANSFORMS.MIRROR;
+    let leftState = [];                // 左侧原始豆子id
+    let targetState = [];              // 根据变换得出的正确结果
+    let rightState = [];               // 用户右侧摆放
+
+    // 扇形键盘相关
+    const canvas = document.getElementById('colorWheel');
+    const ctx = canvas.getContext('2d');
+    let activeCellIndex = null;        // 当前点击的右侧格子索引
+    let wheelVisible = false;
+
+    // DOM 元素
+    const leftGrid = document.getElementById('leftGrid');
+    const rightGrid = document.getElementById('rightGrid');
+    const feedback = document.getElementById('feedback');
+    const transformIcon = document.getElementById('transformIcon');
+    const transformName = document.getElementById('transformName');
+    const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+
+    // ---------- 辅助函数 ----------
+    function getRandomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function getBeanCountRange(size) {
+      if (size === 3) return [2, 4];
+      if (size === 4) return [3, 5];
+      return [4, 6]; // size 5
+    }
+
+    // ---------- 扇形键盘绘制 ----------
+    function drawColorWheel() {
+      const w = 210, h = 210;
+      ctx.clearRect(0, 0, w, h);
+      const centerX = w/2, centerY = h/2;
+      const radius = 100;
+      const angleStep = (Math.PI * 2) / BEANS.length;
+
+      for (let i = 0; i < BEANS.length; i++) {
+        const startAngle = i * angleStep - Math.PI / 2; // 让第一个扇形从顶部开始
+        const endAngle = (i + 1) * angleStep - Math.PI / 2;
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = BEANS[i].colorCode;
+        ctx.fill();
+
+        // 画白色分割线
+        ctx.strokeStyle = '#fff9e6';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(centerX + Math.cos(startAngle) * radius, centerY + Math.sin(startAngle) * radius);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(centerX + Math.cos(endAngle) * radius, centerY + Math.sin(endAngle) * radius);
+        ctx.stroke();
+      }
+
+      // 中心小圆装饰
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 25, 0, 2 * Math.PI);
+      ctx.fillStyle = '#fdeacb';
+      ctx.shadowColor = '#dba959';
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // 周围描边
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+      ctx.strokeStyle = '#fbe5b1';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+
+    // 根据点击坐标计算颜色索引 (0~5)
+    function getColorIndexFromClick(offsetX, offsetY) {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const dx = offsetX - centerX;
+      const dy = offsetY - centerY;
+      const radius = Math.hypot(dx, dy);
+      if (radius > 100) return -1; // 点在外圈忽略
+
+      let angle = Math.atan2(dy, dx);
+      angle = (angle + 2 * Math.PI) % (2 * Math.PI);
+      // 调整偏移使第一个扇形(红色)从顶部 -90° 开始
+      let adjusted = (angle + Math.PI / 2) % (2 * Math.PI);
+      const index = Math.floor(adjusted / ( (2 * Math.PI) / BEANS.length ));
+      return index % BEANS.length; // 0~5
+    }
+
+    // 显示扇形键盘在指定格子旁
+    function showWheelForCell(cellIndex, cellElement) {
+      if (!cellElement) return;
+      const rect = cellElement.getBoundingClientRect();
+      const canvasSize = 210;
+      // 默认显示在格子正上方，居中
+      let left = rect.left + rect.width / 2 - canvasSize / 2;
+      let top = rect.top - canvasSize - 10;
+
+      // 边界检测 (防止超出屏幕)
+      if (top < 10) {
+        top = rect.bottom + 10;
+      }
+      if (left < 10) left = 10;
+      if (left + canvasSize > window.innerWidth - 10) {
+        left = window.innerWidth - canvasSize - 10;
+      }
+
+      canvas.style.left = left + 'px';
+      canvas.style.top = top + 'px';
+      canvas.style.display = 'block';
+      wheelVisible = true;
+      activeCellIndex = cellIndex;
+      drawColorWheel(); // 重新绘制
+    }
+
+    function hideWheel() {
+      canvas.style.display = 'none';
+      wheelVisible = false;
+      activeCellIndex = null;
+    }
+
+    // ---------- 游戏逻辑 ----------
+    function rebuildGrids() {
+      leftGrid.style.gridTemplateColumns = `repeat(${currentSize}, 1fr)`;
+      rightGrid.style.gridTemplateColumns = `repeat(${currentSize}, 1fr)`;
+      leftGrid.innerHTML = '';
+      rightGrid.innerHTML = '';
+
+      for (let i = 0; i < currentSize * currentSize; i++) {
+        const lCell = document.createElement('div');
+        lCell.className = 'grid-cell';
+        lCell.dataset.index = i;
+        leftGrid.appendChild(lCell);
+
+        const rCell = document.createElement('div');
+        rCell.className = 'grid-cell';
+        rCell.dataset.index = i;
+        // 绑定触屏与鼠标事件
+        rCell.addEventListener('click', (e) => {
+          e.stopPropagation();
+          // 如果键盘已显示则先隐藏再重新显示 (为了切换格子)
+          if (wheelVisible) hideWheel();
+          const idx = parseInt(e.currentTarget.dataset.index);
+          showWheelForCell(idx, e.currentTarget);
+        });
+        // 支持触屏
+        rCell.addEventListener('touchstart', (e) => {
+          e.preventDefault();  // 防止页面滚动
+          e.stopPropagation();
+          if (wheelVisible) hideWheel();
+          const idx = parseInt(e.currentTarget.dataset.index);
+          showWheelForCell(idx, e.currentTarget);
+        }, { passive: false });
+
+        rightGrid.appendChild(rCell);
+      }
+    }
+
+    // 生成新题目
+    function generateLevel() {
+      // 随机变换
+      const rand = Math.random() < 0.5 ? 'MIRROR' : 'ROTATE';
+      currentTransform = TRANSFORMS[rand];
+      transformIcon.textContent = currentTransform.icon;
+      transformName.textContent = currentTransform.name;
+
+      const [minCount, maxCount] = getBeanCountRange(currentSize);
+      const beanCount = getRandomInt(minCount, maxCount);
+
+      // 随机不重复位置
+      const positions = [];
+      while (positions.length < beanCount) {
+        const pos = Math.floor(Math.random() * currentSize * currentSize);
+        if (!positions.includes(pos)) positions.push(pos);
+      }
+
+      leftState = new Array(currentSize * currentSize).fill(null);
+      positions.forEach(pos => {
+        const randomId = BEANS[Math.floor(Math.random() * BEANS.length)].id;
+        leftState[pos] = randomId;
+      });
+
+      // 计算目标状态 (根据修正后的顺时针旋转)
+      targetState = new Array(currentSize * currentSize).fill(null);
+      for (let i = 0; i < leftState.length; i++) {
+        if (leftState[i] !== null) {
+          const row = Math.floor(i / currentSize);
+          const col = i % currentSize;
+          const newPos = currentTransform.calc(row, col, currentSize);
+          const newIndex = newPos.row * currentSize + newPos.col;
+          targetState[newIndex] = leftState[i];
+        }
+      }
+
+      // 清空右侧
+      rightState = new Array(currentSize * currentSize).fill(null);
+
+      renderLeft();
+      renderRight();
+      feedback.innerHTML = '🍫 点击右边格子，用彩色键盘放豆子！';
+      feedback.style.color = '#572f0e';
+    }
+
+    function renderLeft() {
+      for (let i = 0; i < leftState.length; i++) {
+        const cell = leftGrid.children[i];
+        cell.innerHTML = '';
+        const beanId = leftState[i];
+        if (beanId) {
+          const bean = BEANS.find(b => b.id === beanId);
+          const beanDiv = document.createElement('div');
+          beanDiv.className = `bean ${bean.className}`;
+          cell.appendChild(beanDiv);
+        }
+      }
+    }
+
+    function renderRight() {
+      for (let i = 0; i < rightState.length; i++) {
+        const cell = rightGrid.children[i];
+        cell.innerHTML = '';
+        const beanId = rightState[i];
+        if (beanId) {
+          const bean = BEANS.find(b => b.id === beanId);
+          const beanDiv = document.createElement('div');
+          beanDiv.className = `bean ${bean.className}`;
+          cell.appendChild(beanDiv);
+        }
+      }
+    }
+
+    // 检查答案
+    function checkAnswer() {
+      let correct = true;
+      for (let i = 0; i < targetState.length; i++) {
+        if (rightState[i] !== targetState[i]) {
+          correct = false;
+          break;
+        }
+      }
+      if (correct) {
+        feedback.innerHTML = '🎉 太棒啦！巧克力豆跳舞啦！ 🎉';
+        feedback.style.color = '#1f7a1f';
+        const beans = rightGrid.querySelectorAll('.bean');
+        beans.forEach(b => b.classList.add('pop'));
+        setTimeout(() => beans.forEach(b => b.classList.remove('pop')), 400);
+      } else {
+        feedback.innerHTML = '😲 再试试看～ 豆子位置不太对哟';
+        feedback.style.color = '#b34141';
+        rightGrid.classList.add('shake');
+        setTimeout(() => rightGrid.classList.remove('shake'), 500);
+      }
+    }
+
+    function clearRight() {
+      rightState = new Array(currentSize * currentSize).fill(null);
+      renderRight();
+      feedback.innerHTML = '✨ 右边已清空，重新摆吧';
+      feedback.style.color = '#572f0e';
+    }
+
+    function resetGame() {
+      if (wheelVisible) hideWheel();
+      generateLevel();
+    }
+
+    function setSize(size) {
+      if (size === currentSize) return;
+      currentSize = size;
+      difficultyBtns.forEach(btn => {
+        if (Number(btn.dataset.size) === size) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+      rebuildGrids();
+      generateLevel();
+    }
+
+    // ---------- 事件绑定 ----------
+    function bindEvents() {
+      document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+      document.getElementById('resetBtn').addEventListener('click', resetGame);
+      document.getElementById('clearBtn').addEventListener('click', clearRight);
+
+      difficultyBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => setSize(Number(e.target.dataset.size)));
+      });
+
+      // 扇形键盘点击 / 触摸
+      canvas.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!wheelVisible || activeCellIndex === null) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;   // canvas物理像素比
+        const scaleY = canvas.height / rect.height;
+        const offsetX = (e.clientX - rect.left) * scaleX;
+        const offsetY = (e.clientY - rect.top) * scaleY;
+        const colorIdx = getColorIndexFromClick(offsetX, offsetY);
+        if (colorIdx >= 0 && colorIdx < BEANS.length) {
+          const selectedId = BEANS[colorIdx].id;
+          // 相同颜色移除，否则替换/放置
+          if (rightState[activeCellIndex] === selectedId) {
+            rightState[activeCellIndex] = null;
+          } else {
+            rightState[activeCellIndex] = selectedId;
+          }
+          renderRight();
+        }
+        hideWheel();
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!wheelVisible || activeCellIndex === null) return;
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const offsetX = (touch.clientX - rect.left) * scaleX;
+        const offsetY = (touch.clientY - rect.top) * scaleY;
+        const colorIdx = getColorIndexFromClick(offsetX, offsetY);
+        if (colorIdx >= 0 && colorIdx < BEANS.length) {
+          const selectedId = BEANS[colorIdx].id;
+          if (rightState[activeCellIndex] === selectedId) {
+            rightState[activeCellIndex] = null;
+          } else {
+            rightState[activeCellIndex] = selectedId;
+          }
+          renderRight();
+        }
+        hideWheel();
+      }, { passive: false });
+
+      // 点击任意其他位置隐藏键盘 (但排除点击格子本身，格子点击会先触发显示)
+      document.addEventListener('click', (e) => {
+        if (wheelVisible && e.target !== canvas && !e.target.closest('.grid-cell')) {
+          hideWheel();
+        }
+      });
+      document.addEventListener('touchstart', (e) => {
+        if (wheelVisible && e.target !== canvas && !e.target.closest('.grid-cell')) {
+          hideWheel();
+        }
+      }, { passive: true });
+    }
+
+    // 初始化
+    function init() {
+      rebuildGrids();
+      generateLevel();
+      bindEvents();
+      // 预绘制一次，以便快速显示
+      drawColorWheel();
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>

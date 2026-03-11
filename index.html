@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏平台 - 使用端</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 游戏平台</h1>
+            <p>选择分类，开始游戏</p>
+        </div>
+
+        <div class="nav-links">
+            <a href="admin.html">⚙️ 切换到管理端</a>
+        </div>
+
+        <!-- 分类浏览页面 -->
+        <div id="categoryPage">
+            <div class="categories-grid" id="categoriesGrid">
+                <!-- 分类卡片将通过JavaScript动态生成 -->
+            </div>
+        </div>
+
+        <!-- 游戏列表页面 -->
+        <div id="gamesPage" style="display: none;">
+            <div class="page-header">
+                <button class="btn btn-outline btn-sm" onclick="showCategoryPage()">← 返回分类</button>
+                <h2 id="categoryTitle">游戏列表</h2>
+            </div>
+
+            <div class="games-grid" id="gamesGrid">
+                <!-- 游戏卡片将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入JavaScript模块 -->
+    <script src="js/config.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/game-manager.js"></script>
+    <script src="js/ui.js"></script>
+
+    <script>
+        // ==================== 页面初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategories();
+        });
+
+        // ==================== 加载分类 ====================
+        function loadCategories() {
+            const stats = GameManager.getCategoryStats();
+            const container = document.getElementById('categoriesGrid');
+
+            const categoryIcons = {
+                '一年级': '📚',
+                '二年级': '✏️',
+                '三年级': '🎨',
+                '四年级': '🔬',
+                '五年级': '🎵',
+                '六年级': '🏆'
+            };
+
+            container.innerHTML = Config.GAME_CATEGORIES.map(category => `
+                <div class="category-card" onclick="showGamesPage('${category}')">
+                    <div class="category-icon">${categoryIcons[category] || '🎮'}</div>
+                    <div class="category-name">${category}</div>
+                    <div class="category-count">${stats[category]} 个游戏</div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 显示游戏列表页面 ====================
+        function showGamesPage(category) {
+            document.getElementById('categoryPage').style.display = 'none';
+            document.getElementById('gamesPage').style.display = 'block';
+            document.getElementById('categoryTitle').textContent = `${category} - 游戏列表`;
+
+            loadGames(category);
+        }
+
+        // ==================== 显示分类浏览页面 ====================
+        function showCategoryPage() {
+            document.getElementById('categoryPage').style.display = 'block';
+            document.getElementById('gamesPage').style.display = 'none';
+        }
+
+        // ==================== 加载游戏列表 ====================
+        function loadGames(category) {
+            const games = GameManager.getGamesByCategory(category);
+            const container = document.getElementById('gamesGrid');
+
+            if (games.length === 0) {
+                UI.showEmptyState(container, '该分类下暂无游戏');
+                return;
+            }
+
+            container.innerHTML = games.map(game => `
+                <div class="game-card" onclick="playGame('${encodeURIComponent(JSON.stringify(game))}')">
+                    <div class="game-icon">🎮</div>
+                    <div class="game-name">${GameManager.escapeHtml(game.name)}</div>
+                    <div class="game-meta">
+                        <span class="tag tag-primary">${GameManager.escapeHtml(game.category)}</span>
+                        <span class="tag ${GameManager.getGameTypeTagClass(game.type)}">${GameManager.getGameTypeName(game.type)}</span>
+                    </div>
+                    <div class="game-time">${GameManager.formatDateTime(game.createdAt)}</div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 开始游戏 ====================
+        function playGame(gameData) {
+            try {
+                const game = JSON.parse(decodeURIComponent(gameData));
+                const url = `game.html?data=${encodeURIComponent(JSON.stringify(game))}`;
+                window.location.href = url;
+            } catch (error) {
+                console.error('游戏数据解析失败:', error);
+                UI.showErrorMessage('游戏数据错误');
+            }
+        }
+    </script>
+</body>
+</html>

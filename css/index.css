@@ -1,0 +1,262 @@
+/**
+ * HTML小游戏平台 - 使用端样式
+ */
+
+/* ==================== 头部样式 ==================== */
+.header {
+    text-align: center;
+    color: var(--text-white);
+    margin-bottom: var(--spacing-xl);
+}
+
+.header h1 {
+    color: var(--text-white);
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--spacing-sm);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.header p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: var(--font-size-lg);
+}
+
+/* ==================== 导航链接 ==================== */
+.nav-links {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.nav-links a {
+    color: var(--text-white);
+    text-decoration: none;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: var(--border-radius-full);
+    transition: all var(--transition-base);
+    display: inline-block;
+}
+
+.nav-links a:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+/* ==================== 分类网格 ==================== */
+.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+}
+
+.category-card {
+    background: var(--bg-white);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-xl);
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition-base);
+    box-shadow: var(--shadow-lg);
+    border: 3px solid transparent;
+}
+
+.category-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl);
+    border-color: var(--primary-color);
+}
+
+.category-icon {
+    font-size: 64px;
+    margin-bottom: var(--spacing-md);
+}
+
+.category-name {
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.category-count {
+    font-size: var(--font-size-sm);
+    color: var(--text-light);
+}
+
+/* ==================== 页面头部 ==================== */
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+    padding: var(--spacing-md);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--border-radius-md);
+    backdrop-filter: blur(10px);
+}
+
+.page-header h2 {
+    color: var(--text-white);
+    margin: 0;
+    flex: 1;
+}
+
+/* ==================== 游戏网格 ==================== */
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--spacing-lg);
+}
+
+.game-card {
+    background: var(--bg-white);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-xl);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    box-shadow: var(--shadow-lg);
+    border: 3px solid transparent;
+    text-align: center;
+}
+
+.game-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl);
+    border-color: var(--primary-color);
+}
+
+.game-icon {
+    font-size: 48px;
+    margin-bottom: var(--spacing-md);
+}
+
+.game-name {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.game-meta {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    flex-wrap: wrap;
+    margin-bottom: var(--spacing-sm);
+}
+
+.game-time {
+    font-size: var(--font-size-xs);
+    color: var(--text-light);
+}
+
+/* ==================== 空状态 ==================== */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: var(--spacing-2xl);
+    color: var(--text-light);
+}
+
+.empty-state-icon {
+    font-size: 64px;
+    margin-bottom: var(--spacing-md);
+    opacity: 0.5;
+}
+
+.empty-state-text {
+    font-size: var(--font-size-lg);
+    color: var(--text-light);
+}
+
+/* ==================== 响应式设计 ==================== */
+@media (max-width: 768px) {
+    .header h1 {
+        font-size: var(--font-size-2xl);
+    }
+
+    .header p {
+        font-size: var(--font-size-base);
+    }
+
+    .categories-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: var(--spacing-md);
+    }
+
+    .category-card {
+        padding: var(--spacing-lg);
+    }
+
+    .category-icon {
+        font-size: 48px;
+    }
+
+    .category-name {
+        font-size: var(--font-size-lg);
+    }
+
+    .games-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: var(--spacing-md);
+    }
+
+    .game-card {
+        padding: var(--spacing-lg);
+    }
+
+    .game-icon {
+        font-size: 36px;
+    }
+
+    .game-name {
+        font-size: var(--font-size-base);
+    }
+
+    .page-header {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .header h1 {
+        font-size: var(--font-size-xl);
+    }
+
+    .nav-links a {
+        display: block;
+        width: 100%;
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--spacing-sm);
+    }
+
+    .category-card {
+        padding: var(--spacing-md);
+    }
+
+    .category-icon {
+        font-size: 36px;
+    }
+
+    .category-name {
+        font-size: var(--font-size-base);
+    }
+
+    .games-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .game-card {
+        padding: var(--spacing-md);
+    }
+
+    .game-icon {
+        font-size: 32px;
+    }
+}

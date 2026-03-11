@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏管理系统 - 管理端</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <!-- 登录弹窗 -->
+    <div id="loginModal" class="modal active">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔐 管理员登录</h2>
+                <p>请登录以访问管理功能</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">登录</button>
+            </form>
+            <div id="loginMessage" class="message"></div>
+        </div>
+    </div>
+
+    <div class="container" id="mainContent" style="display: none;">
+        <div class="header">
+            <h1>🎮 游戏管理系统</h1>
+            <p>管理端 - 上传和管理网页小游戏</p>
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html">📱 切换到使用端</a>
+        </div>
+
+        <div class="user-info">
+            <span>👤 管理员: <span id="currentUser"></span></span>
+            <button class="btn btn-outline logout-btn" onclick="handleLogout()">退出登录</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>📤 添加游戏</h2>
+            </div>
+            <div class="card-body">
+                <div id="message" class="message"></div>
+
+                <div class="tip">
+                    💡 提示：此版本使用浏览器本地存储，数据保存在当前浏览器中。添加链接方式可直接输入游戏网址，文件方式需将游戏文件放在同一目录下并填写相对路径。
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="linkTab">添加链接</button>
+                    <button class="tab-btn" data-tab="fileTab">添加本地文件</button>
+                    <button class="tab-btn" data-tab="cloudTab">上传到云服务器</button>
+                </div>
+
+                <!-- 链接方式 -->
+                <div id="linkTab" class="tab-content active">
+                    <form id="linkForm">
+                        <div class="form-group">
+                            <label for="linkName">游戏名称</label>
+                            <input type="text" id="linkName" placeholder="请输入游戏名称" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="linkCategory">分类</label>
+                            <select id="linkCategory" required>
+                                <option value="">请选择分类</option>
+                                <option value="一年级">一年级</option>
+                                <option value="二年级">二年级</option>
+                                <option value="三年级">三年级</option>
+                                <option value="四年级">四年级</option>
+                                <option value="五年级">五年级</option>
+                                <option value="六年级">六年级</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gameUrl">游戏链接地址</label>
+                            <input type="url" id="gameUrl" placeholder="https://example.com/game.html" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">添加游戏</button>
+                    </form>
+                </div>
+
+                <!-- 本地文件方式 -->
+                <div id="fileTab" class="tab-content">
+                    <form id="fileForm">
+                        <div class="form-group">
+                            <label for="fileName">游戏名称</label>
+                            <input type="text" id="fileName" placeholder="请输入游戏名称" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="fileCategory">分类</label>
+                            <select id="fileCategory" required>
+                                <option value="">请选择分类</option>
+                                <option value="一年级">一年级</option>
+                                <option value="二年级">二年级</option>
+                                <option value="三年级">三年级</option>
+                                <option value="四年级">四年级</option>
+                                <option value="五年级">五年级</option>
+                                <option value="六年级">六年级</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gameFilePath">游戏文件路径</label>
+                            <input type="text" id="gameFilePath" placeholder="例如: games/mygame.html 或 ./mygame.html" required>
+                            <small>请将游戏HTML文件放在同一目录下，然后填写相对路径</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">添加游戏</button>
+                    </form>
+                </div>
+
+                <!-- 云服务器方式 -->
+                <div id="cloudTab" class="tab-content">
+                    <form id="cloudForm">
+                        <div class="form-group">
+                            <label for="cloudName">游戏名称</label>
+                            <input type="text" id="cloudName" placeholder="请输入游戏名称" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="cloudCategory">分类</label>
+                            <select id="cloudCategory" required>
+                                <option value="">请选择分类</option>
+                                <option value="一年级">一年级</option>
+                                <option value="二年级">二年级</option>
+                                <option value="三年级">三年级</option>
+                                <option value="四年级">四年级</option>
+                                <option value="五年级">五年级</option>
+                                <option value="六年级">六年级</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="gameFile">选择游戏文件</label>
+                            <input type="file" id="gameFile" accept=".html,.htm" required>
+                            <small>仅支持HTML文件，最大10MB</small>
+                        </div>
+                        <div id="fileInfoContainer" class="file-info-container"></div>
+                        <div id="progressContainer" class="progress-container" style="display: none;">
+                            <div class="progress-bar">
+                                <div id="progressBarFill" class="progress-bar-fill"></div>
+                            </div>
+                            <div id="progressText" class="progress-text">0%</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="uploadBtn">上传游戏</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>📋 游戏列表</h2>
+            </div>
+            <div class="card-body">
+                <div class="filter-bar">
+                    <label for="filterCategory">筛选分类:</label>
+                    <select id="filterCategory" onchange="loadGames()">
+                        <option value="">全部分类</option>
+                        <option value="一年级">一年级</option>
+                        <option value="二年级">二年级</option>
+                        <option value="三年级">三年级</option>
+                        <option value="四年级">四年级</option>
+                        <option value="五年级">五年级</option>
+                        <option value="六年级">六年级</option>
+                    </select>
+                </div>
+                <div id="gamesList" class="games-list">
+                    <div class="empty-state">加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入JavaScript模块 -->
+    <script src="js/config.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/game-manager.js"></script>
+    <script src="js/cloud-upload.js"></script>
+    <script src="js/ui.js"></script>
+
+    <script>
+        // ==================== 页面初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化认证
+            Auth.initAuth();
+            Auth.bindLoginForm();
+            Auth.bindLogoutButton();
+
+            // 绑定标签页切换
+            UI.bindTabSwitch();
+
+            // 绑定表单提交
+            bindLinkForm();
+            bindFileForm();
+            bindCloudForm();
+
+            // 绑定文件选择
+            bindFileSelect();
+
+            // 绑定模态框外部关闭
+            UI.bindModalCloseOnClickOutside('loginModal');
+
+            // 加载游戏列表
+            if (Auth.isLoggedIn()) {
+                loadGames();
+            }
+        });
+
+        // ==================== 退出登录 ====================
+        function handleLogout() {
+            if (confirm('确定要退出登录吗？')) {
+                Auth.logout();
+                Auth.showLoginModal();
+            }
+        }
+
+        // ==================== 加载游戏列表 ====================
+        function loadGames() {
+            const filter = document.getElementById('filterCategory').value;
+            let games = GameManager.getAllGames();
+
+            if (filter) {
+                games = GameManager.getGamesByCategory(filter);
+            }
+
+            renderGames(games);
+        }
+
+        // ==================== 渲染游戏列表 ====================
+        function renderGames(games) {
+            const container = document.getElementById('gamesList');
+
+            if (games.length === 0) {
+                UI.showEmptyState(container, '暂无游戏');
+                return;
+            }
+
+            container.innerHTML = games.map(game => `
+                <div class="game-item">
+                    <div class="game-info">
+                        <h3>
+                            ${GameManager.escapeHtml(game.name)}
+                            <span class="tag tag-primary">${GameManager.escapeHtml(game.category)}</span>
+                            <span class="tag ${GameManager.getGameTypeTagClass(game.type)}">${GameManager.getGameTypeName(game.type)}</span>
+                        </h3>
+                        <p>创建时间: ${GameManager.formatDateTime(game.createdAt)}</p>
+                    </div>
+                    <button class="btn btn-danger btn-sm" onclick="handleDeleteGame('${game.id}')">删除</button>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 删除游戏 ====================
+        function handleDeleteGame(gameId) {
+            UI.showConfirmDialog('确定要删除这个游戏吗？', function() {
+                // 定义云服务器删除回调
+                const cloudDeleteCallback = function(cloudFileId) {
+                    console.log('删除云服务器文件:', cloudFileId);
+                    CloudUpload.deleteFromCloudServer(cloudFileId).then(result => {
+                        if (result.success) {
+                            console.log('云服务器文件删除成功');
+                        } else {
+                            console.error('云服务器文件删除失败:', result.message);
+                        }
+                    });
+                };
+
+                // 删除游戏
+                const result = GameManager.deleteGameById(gameId, cloudDeleteCallback);
+
+                if (result.success) {
+                    UI.showSuccessMessage(result.message);
+                    loadGames();
+                } else {
+                    UI.showErrorMessage(result.message);
+                }
+            });
+        }
+
+        // ==================== 链接方式表单 ====================
+        function bindLinkForm() {
+            const form = document.getElementById('linkForm');
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const name = document.getElementById('linkName').value;
+                const category = document.getElementById('linkCategory').value;
+                const url = document.getElementById('gameUrl').value;
+
+                const result = GameManager.addGameByLink(name, category, url);
+
+                if (result.success) {
+                    UI.showSuccessMessage(result.message);
+                    form.reset();
+                    loadGames();
+                } else {
+                    UI.showErrorMessage(result.message);
+                }
+            });
+        }
+
+        // ==================== 本地文件方式表单 ====================
+        function bindFileForm() {
+            const form = document.getElementById('fileForm');
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const name = document.getElementById('fileName').value;
+                const category = document.getElementById('fileCategory').value;
+                const filePath = document.getElementById('gameFilePath').value;
+
+                const result = GameManager.addGameByFile(name, category, filePath);
+
+                if (result.success) {
+                    UI.showSuccessMessage(result.message);
+                    form.reset();
+                    loadGames();
+                } else {
+                    UI.showErrorMessage(result.message);
+                }
+            });
+        }
+
+        // ==================== 云服务器方式表单 ====================
+        function bindCloudForm() {
+            const form = document.getElementById('cloudForm');
+            const uploadBtn = document.getElementById('uploadBtn');
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const name = document.getElementById('cloudName').value;
+                const category = document.getElementById('cloudCategory').value;
+                const fileInput = document.getElementById('gameFile');
+                const file = fileInput.files[0];
+
+                if (!file) {
+                    UI.showErrorMessage('请选择游戏文件');
+                    return;
+                }
+
+                // 显示加载状态
+                UI.showLoading(uploadBtn, '上传中...');
+
+                // 显示进度条
+                document.getElementById('progressContainer').style.display = 'block';
+
+                // 上传文件
+                const result = await CloudUpload.uploadToCloudServer(file, function(loaded, total) {
+                    const progress = (loaded / total) * 100;
+                    UI.updateProgressBar(progress);
+                });
+
+                // 隐藏加载状态
+                UI.hideLoading(uploadBtn);
+
+                // 隐藏进度条
+                document.getElementById('progressContainer').style.display = 'none';
+                UI.hideProgressBar();
+
+                if (result.success) {
+                    // 保存游戏信息
+                    const addResult = GameManager.addGameByCloud(
+                        name,
+                        category,
+                        result.data.url,
+                        result.data.fileId
+                    );
+
+                    if (addResult.success) {
+                        UI.showSuccessMessage('游戏上传成功');
+                        form.reset();
+                        CloudUpload.clearFileInfo(document.getElementById('fileInfoContainer'));
+                        loadGames();
+                    } else {
+                        UI.showErrorMessage('游戏信息保存失败');
+                    }
+                } else {
+                    UI.showErrorMessage(result.message);
+                }
+            });
+        }
+
+        // ==================== 文件选择 ====================
+        function bindFileSelect() {
+            const fileInput = document.getElementById('gameFile');
+            const fileInfoContainer = document.getElementById('fileInfoContainer');
+
+            CloudUpload.bindFileSelect(fileInput, fileInfoContainer, function(file) {
+                console.log('已选择文件:', file.name);
+            });
+        }
+
+        // ==================== 显示消息 ====================
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type} show`;
+            msg.style.display = 'block';
+
+            setTimeout(() => {
+                msg.className = 'message';
+                msg.style.display = 'none';
+            }, Config.MESSAGE_CONFIG.duration);
+        }
+    </script>
+</body>
+</html>

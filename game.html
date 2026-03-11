@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏运行</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+    <!-- 返回按钮 -->
+    <button class="back-btn" onclick="goBack()" title="返回">
+        ← 返回
+    </button>
+
+    <!-- 游戏容器 -->
+    <div class="game-container" id="gameContainer">
+        <div class="loading-state">
+            <div class="loading-spinner"></div>
+            <p>游戏加载中...</p>
+        </div>
+    </div>
+
+    <!-- 错误提示 -->
+    <div id="errorMessage" class="error-message" style="display: none;">
+        <div class="error-icon">⚠️</div>
+        <div class="error-text" id="errorText"></div>
+        <button class="btn btn-primary" onclick="loadGame()">重新加载</button>
+    </div>
+
+    <!-- 引入JavaScript模块 -->
+    <script src="js/config.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/game-manager.js"></script>
+    <script src="js/ui.js"></script>
+
+    <script>
+        // ==================== 全局变量 ====================
+        let currentGame = null;
+
+        // ==================== 页面初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            loadGame();
+        });
+
+        // ==================== 加载游戏 ====================
+        function loadGame() {
+            try {
+                // 从URL参数获取游戏数据
+                const urlParams = new URLSearchParams(window.location.search);
+                const gameData = urlParams.get('data');
+
+                if (!gameData) {
+                    showError('游戏数据不存在');
+                    return;
+                }
+
+                // 解析游戏数据
+                currentGame = JSON.parse(decodeURIComponent(gameData));
+
+                // 验证游戏数据
+                if (!currentGame.id || !currentGame.name || !currentGame.url) {
+                    showError('游戏数据格式错误');
+                    return;
+                }
+
+                // 更新页面标题
+                document.title = currentGame.name + ' - 游戏运行';
+
+                // 加载游戏iframe
+                loadGameIframe(currentGame);
+
+            } catch (error) {
+                console.error('加载游戏失败:', error);
+                showError('游戏加载失败: ' + error.message);
+            }
+        }
+
+        // ==================== 加载游戏iframe ====================
+        function loadGameIframe(game) {
+            const container = document.getElementById('gameContainer');
+            const errorMessage = document.getElementById('errorMessage');
+
+            // 隐藏错误提示
+            errorMessage.style.display = 'none';
+
+            // 显示加载状态
+            container.innerHTML = `
+                <div class="loading-state">
+                    <div class="loading-spinner"></div>
+                    <p>游戏加载中...</p>
+                </div>
+            `;
+
+            // 创建iframe
+            const iframe = document.createElement('iframe');
+            iframe.id = 'gameFrame';
+            iframe.className = 'game-frame';
+            iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+            iframe.setAttribute('allowfullscreen', 'true');
+
+            // 根据游戏类型设置src
+            let gameUrl = game.url;
+
+            // 如果是本地文件路径，添加随机参数防止缓存
+            if (game.type === Config.GAME_TYPES.FILE) {
+                const separator = gameUrl.includes('?') ? '&' : '?';
+                gameUrl = gameUrl + separator + 't=' + Date.now();
+            }
+
+            iframe.src = gameUrl;
+
+            // iframe加载完成事件
+            iframe.onload = function() {
+                // 隐藏加载状态
+                container.innerHTML = '';
+                container.appendChild(iframe);
+            };
+
+            // iframe加载错误事件
+            iframe.onerror = function() {
+                showError('游戏加载失败，请检查游戏文件是否存在');
+            };
+
+            // 监听iframe加载超时
+            let loadTimeout = setTimeout(function() {
+                if (container.querySelector('.loading-state')) {
+                    showError('游戏加载超时，请检查网络连接');
+                }
+            }, 30000); // 30秒超时
+
+            iframe.addEventListener('load', function() {
+                clearTimeout(loadTimeout);
+            });
+
+            // 等待一小段时间后添加iframe到DOM
+            setTimeout(() => {
+                container.innerHTML = '';
+                container.appendChild(iframe);
+            }, 500);
+        }
+
+        // ==================== 显示错误 ====================
+        function showError(message) {
+            const container = document.getElementById('gameContainer');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+
+            // 清空容器
+            container.innerHTML = '';
+
+            // 显示错误提示
+            errorText.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+
+        // ==================== 返回上一页 ====================
+        function goBack() {
+            // 尝试返回到游戏列表页面
+            if (document.referrer && document.referrer.includes(window.location.hostname)) {
+                window.history.back();
+            } else {
+                // 如果没有上一页，返回到首页
+                window.location.href = 'index.html';
+            }
+        }
+
+        // ==================== 键盘事件处理 ====================
+        document.addEventListener('keydown', function(e) {
+            // ESC键返回
+            if (e.key === 'Escape') {
+                goBack();
+            }
+
+            // F11全屏切换
+            if (e.key === 'F11') {
+                e.preventDefault();
+                toggleFullscreen();
+            }
+        });
+
+        // ==================== 全屏切换 ====================
+        function toggleFullscreen() {
+            const iframe = document.getElementById('gameFrame');
+            if (!iframe) return;
+
+            if (!document.fullscreenElement) {
+                iframe.requestFullscreen().catch(err => {
+                    console.error('全屏失败:', err);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+    </script>
+</body>
+</html>
